@@ -86,6 +86,7 @@ textarea{min-height:140px;font:12px/1.3 ui-monospace,monospace}
 .yc{width:100%;border-collapse:collapse;font-size:13px}.yc th,.yc td{padding:6px 4px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}.yc th:first-child,.yc td:first-child{text-align:left;white-space:normal}.yc th{color:var(--mute);font-weight:600}.yc small{color:var(--mute)}
 .grid.editing [data-tile]{position:relative;padding-bottom:30px;touch-action:manipulation;transition:transform .12s;user-select:none;-webkit-user-select:none;cursor:grab;outline:2px dashed var(--line);outline-offset:-2px}.grid.editing [data-tile][data-sel]{touch-action:none;outline:3px solid var(--acc);outline-offset:-3px;transform:scale(1.03);z-index:3;box-shadow:0 6px 18px rgba(0,0,0,.25)}.grid.editing [data-tile].dragging{transition:none;z-index:20;cursor:grabbing;box-shadow:0 8px 24px rgba(0,0,0,.35);opacity:.95}.grid.editing .tx{position:absolute;top:-6px;right:-6px;width:28px;height:28px;border-radius:50%;border:0;background:var(--late,#d33);color:#fff;font-size:14px;line-height:28px;padding:0;z-index:2;cursor:pointer}.grid.editing .tp{position:absolute;bottom:6px;right:6px;font-size:11px;padding:2px 7px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}.addtile{border:2px dashed var(--line)!important;background:transparent!important;color:var(--mute);font-size:15px;min-height:84px;cursor:pointer}
 .tlm{display:flex;justify-content:space-between;align-items:baseline}.tlm span{font-weight:500;color:var(--mute);font-size:12px;text-transform:none}.tl{position:relative;margin:0 0 6px 14px;border-left:2px solid var(--line);padding-left:4px}.tle{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;color:var(--ink);padding:8px 4px 8px 0;cursor:pointer;font:inherit;position:relative}.tli{flex:0 0 30px;height:30px;margin-left:-21px;border-radius:50%;background:var(--card);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:14px}.tl-svc .tli{border-color:var(--svc)}.tl-fuel .tli{border-color:var(--fuel)}.tl-task .tli{border-color:var(--ok,#2a7)}.tlb{flex:1;min-width:0}.tlb .r1{display:flex;justify-content:space-between;gap:8px}.tlb .r1 b{font-weight:600}.tlb .r1 span{white-space:nowrap;font-weight:600}.tlb .r2{display:block;color:var(--mute);font-size:13px;margin-top:2px}.tlf{flex-wrap:wrap}
+.note{white-space:pre-wrap;word-break:break-word;font-size:15px;margin-top:4px}.guide h3{font-size:16px;margin:14px 0 6px}.guide ol,.guide ul{margin:0;padding-left:22px}.guide li{margin:5px 0;line-height:1.4}.guide .warn{background:var(--latebg);color:var(--late);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:14px}.ntx{min-height:220px;font:15px/1.45 inherit;font-family:inherit}
 .helpbar{background:var(--okbg);color:var(--ink);border-radius:10px;padding:8px 10px;margin:8px 0;font-size:14px;display:flex;align-items:center;justify-content:space-between}.grid.helpon .card{outline:2px dashed var(--acc);outline-offset:-2px;cursor:help}
 .lc{width:100%;height:auto;display:block}.lc text{fill:var(--mute);font-size:10px}.lc .g{stroke:var(--line);stroke-width:1}.lc .ln{fill:none;stroke:var(--fuel);stroke-width:2.2;stroke-linejoin:round}.lc .av{stroke:var(--svc);stroke-width:1.2;stroke-dasharray:4 3}.lc circle.d{fill:var(--card);stroke:var(--fuel);stroke-width:2}.lc circle.h{fill:transparent;cursor:pointer}
 .tiles-ed .row2{display:flex;align-items:center;gap:8px;padding:8px 2px;border-bottom:1px solid var(--line)}.tiles-ed label{flex:1;margin:0;display:flex;gap:8px;align-items:center;font-size:15px;color:var(--ink)}.tiles-ed .mv{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;width:36px;height:34px;font-size:15px;cursor:pointer}
@@ -113,8 +114,8 @@ const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Mat
 const KEY='badcars.v1';
 let storageOk=true;
 function loadDb(){try{const s=localStorage.getItem(KEY);if(s)return JSON.parse(s);}catch(e){storageOk=false;}return null;}
-let db=loadDb()||{v:1,vehicles:[],fuelings:[],odos:[],repairs:[],tasks:[],fixed:[],tires:[],tireEvents:[],parts:[],trips:[],expenses:[],activeVehicle:null};
-db.fixed=db.fixed||[];db.tires=db.tires||[];db.tireEvents=db.tireEvents||[];db.parts=db.parts||[];db.trips=db.trips||[];db.expenses=db.expenses||[];
+let db=loadDb()||{v:1,vehicles:[],fuelings:[],odos:[],repairs:[],tasks:[],fixed:[],tires:[],tireEvents:[],parts:[],trips:[],expenses:[],notes:[],activeVehicle:null};
+db.fixed=db.fixed||[];db.tires=db.tires||[];db.tireEvents=db.tireEvents||[];db.parts=db.parts||[];db.trips=db.trips||[];db.expenses=db.expenses||[];db.notes=db.notes||[];
 function persistLocal(){try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){storageOk=false;}}
 function persist(){persistLocal();try{localStorage.setItem('badcars.lastChange',String(Date.now()));}catch(e){}schedulePush();}
 const touch=r=>{r.updatedAt=Date.now();return r;};
@@ -362,7 +363,7 @@ const num=s=>{let t=String(s==null?'':s).replace(/[\s ]/g,'').replace(/(kč|czk
   if(!/^-?\d+(\.\d+)?$/.test(t))return NaN;return Number(t);};
 
 /* ---------- stav UI ---------- */
-let tab='home',pYear='',pMonth='',tasksSub='rep',carSub='card',helpMode=false,tlFilter={fuel:1,svc:1,exp:1,task:1,part:1,tire:1,trip:1,other:1},tlMonths=12,tileEdit=false,tileSel=null,homeD=null,fuelSub='fuel',statSub='sum',statMetric='l100',statAgg='month',lcInfo=null;
+let tab='home',pYear='',pMonth='',tasksSub='rep',carSub='card',helpMode=false,tlFilter={fuel:1,svc:1,exp:1,task:1,part:1,tire:1,trip:1,other:1},tlMonths=12,tileEdit=false,tileSel=null,homeD=null,fuelSub='fuel',statSub='sum',homeSub='',guideSel=null,statMetric='l100',statAgg='month',lcInfo=null;
 function vid(){
   const act=vehicleById(db.activeVehicle);
   if(act)return act.id;
@@ -627,7 +628,7 @@ function fixedForm(id){
     onDelete:ex?()=>{ex.deleted=true;touch(ex);persist();}:null
   });
 }
-function tripForm(){
+function tripCalc(){
   const v=vid(),segs=fuelSegments(v),exact=segs.length>=3;
   const l100=exact?consStats(segs).avg:approxCons(v,0);
   const f5=sortedFuels(v).slice(-5),price=f5.length?sumCost(f5)/f5.reduce((s,x)=>s+x.liters,0):null;
@@ -737,6 +738,7 @@ function validRec(k,x){
     case 'tireEvents':return dOk(x.date)&&isN(x.odo)&&!!x.tireId;
     case 'parts':return dOk(x.date)&&typeof x.name==='string'&&!!x.vehicleId;
     case 'expenses':return dOk(x.date)&&isN(x.amount)&&x.amount>=0&&!!x.vehicleId;
+    case 'notes':return typeof x.text==='string'&&!!x.vehicleId;
     case 'trips':return dOk(x.date)&&!!x.vehicleId&&(isN(x.km)||(isN(x.odoStart)&&isN(x.odoEnd)));
     default:return !!x.vehicleId||k==='vehicles';
   }
@@ -745,7 +747,7 @@ function mergeDb(inc){
   if(!inc||typeof inc!=='object')throw new Error('Neplatný soubor.');
   inc=JSON.parse(JSON.stringify(inc));
   let n=0;
-  ['vehicles','fuelings','odos','repairs','tasks','fixed','tires','tireEvents','parts','trips','expenses'].forEach(k=>{
+  ['vehicles','fuelings','odos','repairs','tasks','fixed','tires','tireEvents','parts','trips','expenses','notes'].forEach(k=>{
     db[k]=db[k]||[];
     if(inc[k]!==undefined&&!Array.isArray(inc[k]))throw new Error('Neplatná data ('+k+').');
     const m=new Map(db[k].map(x=>[x.id,x]));
@@ -982,7 +984,7 @@ function makeDemo(){
 }
 function removeDemo(){
   const ids=demoIds();if(!ids.length)return;
-  ['fuelings','odos','repairs','tasks','fixed','tires','tireEvents','parts','trips','expenses'].forEach(k=>{db[k]=(db[k]||[]).filter(x=>ids.indexOf(x.vehicleId)<0);});
+  ['fuelings','odos','repairs','tasks','fixed','tires','tireEvents','parts','trips','expenses','notes'].forEach(k=>{db[k]=(db[k]||[]).filter(x=>ids.indexOf(x.vehicleId)<0);});
   db.vehicles=db.vehicles.filter(v=>ids.indexOf(v.id)<0);
   if(ids.indexOf(db.activeVehicle)>=0){const o=db.vehicles.find(v=>!v.deleted);db.activeVehicle=o?o.id:null;}
   persist();
@@ -1151,13 +1153,74 @@ function tilesSheet(){
     onSave(){saveSettings({tiles:on.slice(),tilePeriod:per});}
   });
 }
+
+/* ---------- návody a poznámky ---------- */
+const GUIDES=[
+ {id:'jump',cat:'Na cestě',icon:'🔋',title:'Startování přes kabely',sub:'Když auto nenaskočí kvůli vybité baterii',html:
+  '<div class="warn">Nejdřív se podívej do návodu k vozidlu. Některá auta mají pro startování vyvedené body pod kapotou a hybridy či elektromobily mají vlastní pravidla (často nesmí dávat proud jinému autu).</div>'
+  +'<h3>Než začneš</h3><ul>'
+  +'<li>Obě auta musí mít stejné napětí, u osobních aut 12 V.</li>'
+  +'<li>Auta postav blízko sebe, ale ať se nedotýkají. Zatáhni ruční brzdu.</li>'
+  +'<li>U obou aut vypni motor, zapalování a spotřebiče (světla, rádio, klimatizaci).</li>'
+  +'<li>Zkontroluj vybitou baterii. Když je prasklá, vytéká z ní kapalina nebo je zamrzlá, nestartuj a volej asistenci.</li>'
+  +'<li>Nekuř a neškrtej u baterie, může z ní unikat výbušný vodík.</li></ul>'
+  +'<h3>Připojení (v tomto pořadí)</h3><ol>'
+  +'<li><b>Červený</b> kabel na <b>+</b> vybité baterie.</li>'
+  +'<li>Druhý konec <b>červeného</b> kabelu na <b>+</b> baterie pomocného auta.</li>'
+  +'<li><b>Černý</b> kabel na <b>−</b> baterie pomocného auta.</li>'
+  +'<li>Druhý konec <b>černého</b> kabelu na kovový nelakovaný bod (kostru) motoru startovaného auta, dál od baterie. Ne přímo na − vybité baterie.</li></ol>'
+  +'<p class="sub">Kleště se nesmí dotknout navzájem ani jiných kovových dílů, dokud nejsou připojené.</p>'
+  +'<h3>Startování</h3><ol>'
+  +'<li>Nastartuj pomocné auto a nech ho pár minut běžet v mírně zvýšených otáčkách.</li>'
+  +'<li>Nastartuj vybité auto. Startér nech točit nejvýš asi 10 sekund.</li>'
+  +'<li>Když nenaskočí, počkej zhruba minutu a zkus to znovu. Po 3–4 neúspěšných pokusech bude problém jinde než v baterii.</li></ol>'
+  +'<h3>Odpojení (opačné pořadí)</h3><ol>'
+  +'<li>U nastartovaného auta zapni pár spotřebičů (vyhřívání zadního skla, ventilátor), ne světla. Tlumí napěťové špičky.</li>'
+  +'<li>Černý kabel z kostry nastartovaného auta.</li>'
+  +'<li>Černý kabel z − pomocného auta.</li>'
+  +'<li>Červený kabel z + pomocného auta.</li>'
+  +'<li>Červený kabel z + nastartovaného auta.</li></ol>'
+  +'<h3>Potom</h3><ul>'
+  +'<li>Jezdi aspoň 20–30 minut, ať se baterie dobije. Krátké jízdy ji nedobijí.</li>'
+  +'<li>Když se to opakuje, nech baterii a dobíjení změřit v servisu.</li>'
+  +'<li>Se startovacím zdrojem (boosterem) je pořadí stejné: nejdřív +, pak − na kostru, zdroj zapni až nakonec.</li></ul>'}
+];
+function viewGuides(v){
+  const back='<div class="actions"><button class="btn" data-act="home-back">← Zpět</button></div>';
+  if(guideSel){const g=GUIDES.find(x=>x.id===guideSel);if(g)return back+'<h2>'+g.icon+' '+esc(g.title)+'</h2><div class="card guide">'+g.html+'</div>';guideSel=null;}
+  const cats=[];GUIDES.forEach(g=>{if(cats.indexOf(g.cat)<0)cats.push(g.cat);});
+  return back+cats.map(c=>'<h2>'+esc(c)+'</h2><div class="list">'+GUIDES.filter(g=>g.cat===c).map(g=>'<button class="row" data-act="guide-open" data-id="'+g.id+'"><div class="r1"><b>'+g.icon+' '+esc(g.title)+'</b><span>›</span></div><div class="r2">'+esc(g.sub)+'</div></button>').join('')+'</div>').join('');
+}
+function viewNotes(v){
+  const list=live('notes',v).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+  let h='<div class="actions"><button class="btn" data-act="home-back">← Zpět</button><button class="btn primary" data-act="new-note">+ Nová poznámka</button></div><h2>Poznámky k vozidlu</h2>';
+  if(!list.length)return h+'<div class="empty">Zatím žádné poznámky. Zapiš si třeba rozměr brzdových kotoučů, typ oleje, kód rádia nebo co víš o autě.</div>';
+  return h+'<div class="list">'+list.map(n=>'<button class="row" data-act="edit-note" data-id="'+n.id+'">'+(n.title?'<div class="r1"><b>'+esc(n.title)+'</b></div>':'')+'<div class="note">'+esc(n.text)+'</div><div class="r2">'+(n.updatedAt?'upraveno '+fdate(new Date(n.updatedAt).toISOString().slice(0,10)):'')+'</div></button>').join('')+'</div>';
+}
+function noteForm(id){
+  const v=vid(),ex=id?db.notes.find(x=>x.id===id):null;
+  openSheet(ex?'Upravit poznámku':'Nová poznámka',
+   '<label for="n_title">Nadpis (volitelný)</label><input id="n_title" value="'+esc(ex&&ex.title||'')+'" placeholder="např. Brzdy">'
+   +'<label for="n_text">Poznámka</label><textarea id="n_text" class="ntx" placeholder="např. Přední kotouče 330 × 32 mm, zadní 330 × 14 mm">'+esc(ex?ex.text:'')+'</textarea>',{
+    onSave(){
+      const t=val('n_text').trim(),ti=val('n_title').trim();
+      if(!t&&!ti)return 'Napiš poznámku.';
+      const rec=ex||{id:uid(),vehicleId:v};
+      Object.assign(rec,{title:ti,text:t});touch(rec);if(!ex){db.notes=db.notes||[];db.notes.push(rec);}persist();
+    },
+    onDelete:ex?()=>{ex.deleted=true;touch(ex);persist();}:null
+  });
+}
 function viewHome(v){
+  if(homeSub==='guide')return viewGuides(v);
+  if(homeSub==='notes')return viewNotes(v);
   const dm=(vehicleById(v)||{}).demo?'<div class="banner">Prohlížíš ukázkové auto. Klidně zkoušej, nic se nezálohuje. <button class="btn" data-act="demo-del">Smazat ukázku</button></div>':'';
   const cur=currentOdo(v),segs=fuelSegments(v),exact=segs.length>=3,cs=consStats(segs),cost=costStats(v),daily=dailyKm(v);
   const aAll=exact?cs.avg:approxCons(v,0);
   const fuels=live('fuelings',v),L=fuels.reduce((s,f)=>s+f.liters,0),C=sumCost(fuels),all=live('fixed',v).length>0?periodStats(v,''):{};
   const year=String(new Date().getFullYear()),D=homeD={year:year,ps:periodStats(v,year),cur:cur,segs:segs,exact:exact,cs:cs,cost:cost,daily:daily,aAll:aAll,L:L,C:C,all:all,t:tco(v)};
-  let h=dm+'<div class="actions"><button class="btn primary" data-act="new-fuel">⛽ Tankování</button><button class="btn" data-act="new-repair">🔧 Servis</button>'+(isMth(v)?'':'<button class="btn" data-act="trip">🧮 Cesta</button>')+'</div>';
+  const nN=live('notes',v).length;
+  let h=dm+'<div class="actions"><button class="btn" data-act="home-sub" data-id="guide">📖 Návody</button><button class="btn" data-act="home-sub" data-id="notes">📝 Poznámky'+(nN?' <small class="sub">('+nN+')</small>':'')+'</button></div>';
   const ids=tileOrder(v).filter(id=>!isMth(v)||MTH_HIDE.indexOf(id)<0);
   if(helpMode)h+='<div class="helpbar" role="status">Klepni na dlaždici a ukážu, z čeho a jak se počítá. <button class="btn" data-act="help-mode" style="padding:4px 10px;margin-left:6px">Zrušit</button></div>';
   if(tileEdit)h+='<div class="helpbar" role="status">Klepnutím dlaždici vyber, pak ji přetáhni. Klepnutím mimo výběr zrušíš, ✕ dlaždici odebere. <button class="btn primary" data-act="tiles-done" style="padding:4px 12px;margin-left:6px">Hotovo</button></div>';
@@ -1272,7 +1335,7 @@ function viewFuelTab(v){
 function viewFuel(v){
   const segs=fuelSegments(v),map={};segs.forEach(s=>map[s.id]=s);
   const list=live('fuelings',v).concat(live('odos',v).map(o=>Object.assign({_odo:1},o))).sort((a,b)=>b.date.localeCompare(a.date)||b.odo-a.odo);
-  let h='<div class="actions"><button class="btn primary" data-act="new-fuel">⛽ Nové tankování</button></div>';
+  let h='<div class="actions"><button class="btn primary" data-act="new-fuel">⛽ Nové tankování</button>'+(isMth(v)?'':'<button class="btn" data-act="trip">🧮 Kalkulačka cesty</button>')+'</div>';
   if(!list.length)return h+'<div class="empty">Zatím žádné tankování.</div>';
   h+='<div class="list">'+list.map(f=>{if(f._odo)return '<button class="row" data-act="edit-odo" data-id="'+f.id+'"><div class="r1"><b>'+fdate(f.date)+' · '+nf(f.odo)+' km</b><span class="sub">📍 tachometr</span></div>'+(f.note?'<div class="r2">'+esc(f.note)+'</div>':'')+'</button>';const s=map[f.id];
     return '<button class="row" data-act="edit-fuel" data-id="'+f.id+'"><div class="r1"><b>'+fdate(f.date)+' · '+nf(f.odo)+' km</b><span>'+money(f.total)+'</span></div><div class="r2">'+nf(f.liters,2)+' l'+(f.fuel?' '+esc(f.fuel):'')+' · '+nf(f.total/f.liters,2)+' Kč/l'+(f.full?'':' · částečné')+(s?' · <b>'+nf(s.l100,1)+' l/100 km</b>':'')+(f.note?' · '+esc(f.note):'')+'</div></button>';}).join('')+'</div>';
@@ -1794,11 +1857,11 @@ document.addEventListener('click',e=>{
   const ab=e.target.closest('[data-agg]');if(ab){statAgg=ab.dataset.agg;render();return;}
   const mb=e.target.closest('[data-metric]');if(mb){statMetric=mb.dataset.metric;render();return;}
   const pt=e.target.closest('[data-pt]');if(pt&&lcInfo){const q=lcInfo.pts[+pt.dataset.pt],r=$('#lc_read');if(r)r.innerHTML='<b>'+(lcMonthly?monthLabel(q.date.slice(0,7)):fdate(q.date))+'</b>: '+nf(q.v,lcInfo.d)+' '+esc(lcInfo.unit)+(q.n?' (z '+q.n+' hodnot)':'');return;}
-  const tb=e.target.closest('[data-tab]');if(tb){tab=tb.dataset.tab;render();window.scrollTo(0,0);return;}
+  const tb=e.target.closest('[data-tab]');if(tb){tab=tb.dataset.tab;homeSub='';guideSel=null;render();window.scrollTo(0,0);return;}
   const a=e.target.closest('[data-act]');if(!a)return;
   const id=a.dataset.id,act=a.dataset.act;
   const m={close:closeSheet,settings:settingsSheet,'new-veh':()=>vehicleForm(),'demo-add':()=>{if(!demoIds().length)makeDemo();closeSheet();render();},'demo-del':()=>{let ok=true;try{ok=confirm('Smazat ukázkové auto a všechna jeho data?');}catch(e){}if(ok){removeDemo();closeSheet();render();}},'edit-veh':()=>vehicleForm(id),'new-fuel':()=>fuelForm(),'edit-fuel':()=>fuelForm(id),
-    'new-odo':()=>odoForm(),'edit-odo':()=>odoForm(id),'new-repair':()=>repairForm(),'edit-repair':()=>repairForm(id),'new-task':()=>taskForm(),'edit-card':cardForm,'edit-tiles':()=>{tileEdit=true;tileSel=null;helpMode=false;render();},'tiles-done':()=>{tileEdit=false;tileSel=null;render();},'tiles-mydef':()=>{const st=db.settings||{};saveSettings({myTiles:tileOrder(vid()).slice(),myTilePeriod:curPer()});toast('Rozložení uloženo jako výchozí');render();},'tiles-reset':()=>{const st=db.settings||{};if(Array.isArray(st.myTiles)){saveSettings({tiles:st.myTiles.slice(),tilePeriod:Object.assign({},st.myTilePeriod||{})});render();return;}saveSettings({tiles:defaultTiles(vid()),tilePeriod:Object.assign({},DEF_PERIOD)});render();},'tile-rm':()=>{saveSettings({tiles:tileOrder(vid()).filter(x=>x!==id)});render();},'tile-per':()=>{const pp=curPer();pp[id]=pp[id]==='year'?'all':'year';saveSettings({tilePeriod:pp});render();},'tile-add':tileAddSheet,'help-mode':()=>{helpMode=!helpMode;render();},health:healthSheet,'new-tire':()=>tireForm(),'edit-tire':()=>tireForm(id),'mount-tire':()=>mountForm(id,null,'on'),'unmount-tire':()=>mountForm(id,null,'off'),'tread-tire':()=>treadForm(id),'edit-mount':()=>mountForm(a.dataset.tire,id),'new-part':()=>partForm(),reports:()=>{closeSheet();exportReportsSheet();},'reg-load':regPdfPick,'new-exp':()=>expForm(),'edit-exp':()=>expForm(id),'tl-more':()=>{tlMonths+=12;render();},'new-trip':()=>tripForm(),'edit-trip':()=>tripForm(id),'trip-set':tripSettings,'edit-part':()=>partForm(id),'replace-part':()=>replaceForm(id),trip:tripForm,'new-fixed':()=>fixedForm(),'edit-fixed':()=>fixedForm(id),'edit-task':()=>taskForm(id),'done-task':()=>doneForm(id),
+    'new-odo':()=>odoForm(),'edit-odo':()=>odoForm(id),'new-repair':()=>repairForm(),'edit-repair':()=>repairForm(id),'new-task':()=>taskForm(),'edit-card':cardForm,'edit-tiles':()=>{tileEdit=true;tileSel=null;helpMode=false;render();},'tiles-done':()=>{tileEdit=false;tileSel=null;render();},'tiles-mydef':()=>{const st=db.settings||{};saveSettings({myTiles:tileOrder(vid()).slice(),myTilePeriod:curPer()});toast('Rozložení uloženo jako výchozí');render();},'tiles-reset':()=>{const st=db.settings||{};if(Array.isArray(st.myTiles)){saveSettings({tiles:st.myTiles.slice(),tilePeriod:Object.assign({},st.myTilePeriod||{})});render();return;}saveSettings({tiles:defaultTiles(vid()),tilePeriod:Object.assign({},DEF_PERIOD)});render();},'tile-rm':()=>{saveSettings({tiles:tileOrder(vid()).filter(x=>x!==id)});render();},'tile-per':()=>{const pp=curPer();pp[id]=pp[id]==='year'?'all':'year';saveSettings({tilePeriod:pp});render();},'tile-add':tileAddSheet,'help-mode':()=>{helpMode=!helpMode;render();},health:healthSheet,'new-tire':()=>tireForm(),'edit-tire':()=>tireForm(id),'mount-tire':()=>mountForm(id,null,'on'),'unmount-tire':()=>mountForm(id,null,'off'),'tread-tire':()=>treadForm(id),'edit-mount':()=>mountForm(a.dataset.tire,id),'new-part':()=>partForm(),reports:()=>{closeSheet();exportReportsSheet();},'reg-load':regPdfPick,'new-exp':()=>expForm(),'edit-exp':()=>expForm(id),'tl-more':()=>{tlMonths+=12;render();},'new-trip':()=>tripForm(),'edit-trip':()=>tripForm(id),'trip-set':tripSettings,'edit-part':()=>partForm(id),'replace-part':()=>replaceForm(id),trip:tripCalc,'home-sub':()=>{homeSub=id;guideSel=null;render();window.scrollTo(0,0);},'home-back':()=>{if(homeSub==='guide'&&guideSel){guideSel=null;}else homeSub='';render();window.scrollTo(0,0);},'guide-open':()=>{guideSel=id;render();window.scrollTo(0,0);},'new-note':()=>noteForm(),'edit-note':()=>noteForm(id),'new-fixed':()=>fixedForm(),'edit-fixed':()=>fixedForm(id),'edit-task':()=>taskForm(id),'done-task':()=>doneForm(id),
     'export':exportSheet,backup:()=>{backupNow();},'app-reload':()=>{location.reload();},'nag-later':()=>{lsSet(SNOOZE_KEY,String(Date.now()+3*864e5));render();},'nag-backup':()=>{if(cloud)backupNow().then(render);else fileBackup().then(m=>{toast(m.slice(0,80));render();});},'cloud-login':()=>cloudLogin(a.dataset.p||lsGet(WAS_KEY)||provList()[0]),'cloud-logout':()=>{if(confirmLogout()){cloudLogout();settingsSheet();}},'file-backup':()=>{fileBackup().then(m=>{const i=$('#fileinfo');if(i)i.textContent=m;});},'file-restore':()=>{closeSheet();importSheet();},'restore-offer':()=>{restoreNow();},restore:()=>{restoreNow().then(n=>{const i=$('#syncinfo');if(i&&n!=null)i.textContent='Ze zálohy bylo doplněno záznamů: '+n+'.';});},'import':importSheet};
   if(m[act])m[act]();
 });
@@ -1935,7 +1998,7 @@ function infoText(st){const p=curProv();return (provList().length?(st==='ok'&&p?
 function setSync(st){syncSt=st;const e=$('#sync');if(e){e.textContent=({local:'⚠ jen v zařízení',ok:'☁ '+pname(),busy:'⟳ zálohuji…',err:'⚠ záloha selhala'})[st];e.className='sync '+st;}const i=$('#syncinfo');if(i)i.textContent=infoText(st);}
 const byId=(a,b)=>a.id<b.id?-1:a.id>b.id?1:0;
 function unionList(a,b){const m=new Map((a||[]).map(x=>[x.id,x]));(b||[]).forEach(x=>{if(!x||!x.id)return;const c=m.get(x.id);if(!c||(x.updatedAt||0)>(c.updatedAt||0))m.set(x.id,x);});return Array.from(m.values()).sort(byId);}
-const KEYS=['vehicles','fuelings','odos','repairs','tasks','fixed','tires','tireEvents','parts','trips','expenses'];
+const KEYS=['vehicles','fuelings','odos','repairs','tasks','fixed','tires','tireEvents','parts','trips','expenses','notes'];
 function localExport(){const o={app:'badcars',v:1},dm=demoIds();KEYS.forEach(k=>{o[k]=(db[k]||[]).filter(x=>k==='vehicles'?dm.indexOf(x.id)<0:dm.indexOf(x.vehicleId)<0).sort(byId);});o.settings=db.settings||null;return o;}
 function unionDb(r,l){const o={app:'badcars',v:1};KEYS.forEach(k=>{o[k]=unionList(r&&r[k],l[k]);});o.settings=newerSettings(r&&r.settings,l.settings)||null;return o;}
 async function pushOnce(){
