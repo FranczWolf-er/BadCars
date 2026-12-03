@@ -1155,15 +1155,24 @@ function tilesSheet(){
 }
 
 /* ---------- návody a poznámky ---------- */
+const JUMP_SVG='<svg viewBox="0 0 340 250" style="width:100%;max-width:420px;display:block;margin:4px auto 2px" role="img" aria-label="Schéma připojení startovacích kabelů">'
+ +'<style>.jc{fill:none;stroke:var(--line);stroke-width:2}.jb{fill:var(--card);stroke:var(--ink);stroke-width:2}.jt{fill:var(--ink);font:600 12px system-ui,sans-serif}.js{fill:var(--mute);font:11px system-ui,sans-serif}.jn{fill:var(--acc)}.jnt{fill:var(--acc-ink);font:700 12px system-ui,sans-serif}</style>'
+ +'<rect class="jc" x="8" y="14" width="150" height="200" rx="26"/><rect class="jc" x="182" y="14" width="150" height="200" rx="26"/>'
+ +'<rect class="jb" x="28" y="74" width="90" height="52" rx="6"/><rect class="jb" x="222" y="74" width="90" height="52" rx="6"/>'
+ +'<rect x="40" y="66" width="18" height="8" fill="#dc2626"/><rect x="88" y="66" width="18" height="8" fill="var(--ink)"/>'
+ +'<rect x="234" y="66" width="18" height="8" fill="#dc2626"/><rect x="282" y="66" width="18" height="8" fill="var(--ink)"/>'
+ +'<text x="49" y="108" text-anchor="middle" style="fill:#dc2626;font:700 22px system-ui">+</text><text x="97" y="108" text-anchor="middle" style="fill:var(--ink);font:700 22px system-ui">−</text>'
+ +'<text x="243" y="108" text-anchor="middle" style="fill:#dc2626;font:700 22px system-ui">+</text><text x="291" y="108" text-anchor="middle" style="fill:var(--ink);font:700 22px system-ui">−</text>'
+ +'<rect x="28" y="146" width="100" height="40" rx="6" fill="none" stroke="var(--mute)" stroke-dasharray="4 3"/><text class="js" x="78" y="164" text-anchor="middle">motor</text><text class="js" x="78" y="178" text-anchor="middle">(kostra)</text>'
+ +'<path d="M49 66 V44 Q49 30 63 30 H229 Q243 30 243 44 V66" fill="none" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>'
+ +'<path d="M291 66 C328 40 334 146 286 146 C226 146 176 168 120 168" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>'
+ +'<circle cx="120" cy="168" r="5" fill="var(--ink)"/>'
+ +[[30,52,1],[224,50,2],[270,50,3],[136,194,4]].map(p=>'<circle class="jn" cx="'+p[0]+'" cy="'+p[1]+'" r="10"/><text class="jnt" x="'+p[0]+'" y="'+(p[1]+4)+'" text-anchor="middle">'+p[2]+'</text>').join('')
+ +'<text class="jt" x="83" y="234" text-anchor="middle">VYBITÉ AUTO</text><text class="jt" x="257" y="234" text-anchor="middle">POMOCNÉ AUTO</text></svg>'
+ +'<p class="sub" style="text-align:center;margin:0 0 6px">Připojuj 1 → 2 → 3 → 4, odpojuj 4 → 3 → 2 → 1.</p>';
 const GUIDES=[
  {id:'jump',cat:'Na cestě',icon:'🔋',title:'Startování přes kabely',sub:'Když auto nenaskočí kvůli vybité baterii',html:
-  '<div class="warn">Nejdřív se podívej do návodu k vozidlu. Některá auta mají pro startování vyvedené body pod kapotou a hybridy či elektromobily mají vlastní pravidla (často nesmí dávat proud jinému autu).</div>'
-  +'<h3>Než začneš</h3><ul>'
-  +'<li>Obě auta musí mít stejné napětí, u osobních aut 12 V.</li>'
-  +'<li>Auta postav blízko sebe, ale ať se nedotýkají. Zatáhni ruční brzdu.</li>'
-  +'<li>U obou aut vypni motor, zapalování a spotřebiče (světla, rádio, klimatizaci).</li>'
-  +'<li>Zkontroluj vybitou baterii. Když je prasklá, vytéká z ní kapalina nebo je zamrzlá, nestartuj a volej asistenci.</li>'
-  +'<li>Nekuř a neškrtej u baterie, může z ní unikat výbušný vodík.</li></ul>'
+  JUMP_SVG
   +'<h3>Připojení (v tomto pořadí)</h3><ol>'
   +'<li><b>Červený</b> kabel na <b>+</b> vybité baterie.</li>'
   +'<li>Druhý konec <b>červeného</b> kabelu na <b>+</b> baterie pomocného auta.</li>'
@@ -1220,7 +1229,7 @@ function viewHome(v){
   const fuels=live('fuelings',v),L=fuels.reduce((s,f)=>s+f.liters,0),C=sumCost(fuels),all=live('fixed',v).length>0?periodStats(v,''):{};
   const year=String(new Date().getFullYear()),D=homeD={year:year,ps:periodStats(v,year),cur:cur,segs:segs,exact:exact,cs:cs,cost:cost,daily:daily,aAll:aAll,L:L,C:C,all:all,t:tco(v)};
   const nN=live('notes',v).length;
-  let h=dm+'<div class="actions"><button class="btn" data-act="home-sub" data-id="guide">📖 Návody</button><button class="btn" data-act="home-sub" data-id="notes">📝 Poznámky'+(nN?' <small class="sub">('+nN+')</small>':'')+'</button></div>';
+  let h=dm+'<div class="actions"><button class="btn" data-act="home-sub" data-id="guide">📖 Návody</button><button class="btn" data-act="home-sub" data-id="notes">📝 Poznámky'+(nN?' <small class="sub">('+nN+')</small>':'')+'</button>'+(isMth(v)?'':'<button class="btn" data-act="trip">🧮 Cesta</button>')+'</div>';
   const ids=tileOrder(v).filter(id=>!isMth(v)||MTH_HIDE.indexOf(id)<0);
   if(helpMode)h+='<div class="helpbar" role="status">Klepni na dlaždici a ukážu, z čeho a jak se počítá. <button class="btn" data-act="help-mode" style="padding:4px 10px;margin-left:6px">Zrušit</button></div>';
   if(tileEdit)h+='<div class="helpbar" role="status">Klepnutím dlaždici vyber, pak ji přetáhni. Klepnutím mimo výběr zrušíš, ✕ dlaždici odebere. <button class="btn primary" data-act="tiles-done" style="padding:4px 12px;margin-left:6px">Hotovo</button></div>';
