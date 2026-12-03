@@ -1170,8 +1170,75 @@ const JUMP_SVG='<svg viewBox="0 0 340 250" style="width:100%;max-width:420px;dis
  +[[30,52,1],[224,50,2],[270,50,3],[136,194,4]].map(p=>'<circle class="jn" cx="'+p[0]+'" cy="'+p[1]+'" r="10"/><text class="jnt" x="'+p[0]+'" y="'+(p[1]+4)+'" text-anchor="middle">'+p[2]+'</text>').join('')
  +'<text class="jt" x="83" y="234" text-anchor="middle">VYBITÉ AUTO</text><text class="jt" x="257" y="234" text-anchor="middle">POMOCNÉ AUTO</text></svg>'
  +'<p class="sub" style="text-align:center;margin:0 0 6px">Připojuj 1 → 2 → 3 → 4, odpojuj 4 → 3 → 2 → 1.</p>';
+const CALLS=(...n)=>'<div class="actions" style="margin:4px 0 8px">'+n.map(x=>'<a class="btn'+(x[0]==='155'?' primary':'')+'" href="tel:'+x[0]+'" style="text-decoration:none;text-align:center">📞 '+x[0]+' <small>'+x[1]+'</small></a>').join('')+'</div>';
 const GUIDES=[
- {id:'jump',cat:'Na cestě',icon:'🔋',title:'Startování přes kabely',sub:'Když auto nenaskočí kvůli vybité baterii',html:
+ {id:'crash',cat:'Nehoda',icon:'🚨',title:'Postup při dopravní nehodě',sub:'Zajištění místa, kdy volat policii, záznam o nehodě',html:()=>
+  CALLS(['155','záchranka'],['158','policie'],['112','tísňová'])
+  +'<h3>1. Zajisti místo</h3><ol>'
+  +'<li>Zastav, zapni výstražná světla a ještě v autě si obleč reflexní vestu.</li>'
+  +'<li>Postav výstražný trojúhelník: v obci i mimo obec aspoň 50 m za auto, na dálnici aspoň 100 m.</li>'
+  +'<li>Na dálnici choď a čekej za svodidly, ne v odstavném pruhu.</li></ol>'
+  +'<h3>2. Zranění mají přednost</h3><ul>'
+  +'<li>Zjisti, jestli je někdo zraněný. Když ano, volej 155 a poskytni první pomoc (viz rubrika První pomoc).</li>'
+  +'<li>Zraněnými zbytečně nehýbej. Přesuň je jen při bezprostředním nebezpečí (oheň, provoz).</li></ul>'
+  +'<h3>3. Kdy musíš volat policii (158)</h3><ul>'
+  +'<li>Někdo je zraněný nebo usmrcený.</li>'
+  +'<li>Škoda na kterémkoli z aut (vč. převáženého nákladu) zjevně přesahuje 200 000 Kč.</li>'
+  +'<li>Je poškozený cizí majetek: svodidla, značky, sloup, plot, zaparkované auto bez řidiče.</li>'
+  +'<li>Nedohodnete se na zavinění, druhý řidič nemá doklady nebo pojištění, je podezření na alkohol.</li>'
+  +'<li>Nedokážete sami obnovit plynulost provozu.</li></ul>'
+  +'<p class="sub">Při nejistotě je lepší policii zavolat, výjezd k nehodě se neplatí. Srážku se zvěří kvůli pojišťovně také hlas policii.</p>'
+  +'<h3>4. Bez policie: záznam o nehodě</h3><ol>'
+  +'<li>Vyplňte společný záznam o dopravní nehodě (euroformulář) papírově, nebo online přes bouračka.cz.</li>'
+  +'<li>Vyměňte si jména, adresy, SPZ, číslo řidičáku a pojišťovnu včetně čísla pojistky.</li>'
+  +'<li>Zakreslete nehodu a oba podepište. Podepisuj jen to, s čím souhlasíš.</li></ol>'
+  +'<h3>5. Dokumentace</h3><ul>'
+  +'<li>Vyfoť polohu aut před odstraněním, poškození zblízka i z dálky, SPZ, stopy brzdění a značení.</li>'
+  +'<li>Zapiš si kontakty na svědky.</li>'
+  +'<li>Pak uvolni vozovku, pokud to jde a nikdo není zraněný.</li></ul>'
+  +'<h3>6. Potom</h3><ul>'
+  +'<li>Nehodu bez zbytečného odkladu nahlas pojišťovně viníka (z povinného ručení), u vlastní viny případně své havarijní.</li>'
+  +'<li>Z místa nehody neodjížděj, dokud nejsou splněné povinnosti. Jinak jde o ujetí z místa nehody.</li></ul>'},
+ {id:'cpr',cat:'První pomoc',icon:'❤️',title:'Bezvědomí a resuscitace',sub:'Nereaguje, nedýchá – volat 155 a mačkat hrudník',html:()=>
+  CALLS(['155','záchranka'],['112','tísňová'])
+  +'<h3>1. Bezpečnost a reakce</h3><ol>'
+  +'<li>Nejdřív zajisti sebe: provoz, oheň, elektřina.</li>'
+  +'<li>Oslov postiženého a zatřes mu rameny. Reaguje?</li></ol>'
+  +'<h3>2. Dýchá?</h3><ol>'
+  +'<li>Zakloň hlavu (ruka na čelo, prsty pod bradu).</li>'
+  +'<li>Nejvýš 10 sekund sleduj, jestli normálně dýchá. Lapavé, ojedinělé nádechy nejsou normální dýchání.</li></ol>'
+  +'<h3>3. Nedýchá normálně → resuscitace</h3><ol>'
+  +'<li><b>Volej 155</b> a dej telefon na hlasitý odposlech. Operátor tě povede.</li>'
+  +'<li>Polož ho na záda na tvrdou podložku.</li>'
+  +'<li>Propnutýma rukama stlačuj střed hrudníku do hloubky 5–6 cm, tempem 100–120× za minutu.</li>'
+  +'<li>Pokud umíš a chceš, střídej 30 stlačení a 2 vdechy. Jinak jen nepřetržitě mačkej.</li>'
+  +'<li>Když je poblíž AED (defibrilátor), ať ho někdo přinese, zapni ho a řiď se hlasovými pokyny. Kde je nejbližší, ukáže aplikace Záchranka.</li>'
+  +'<li>Nepřestávej, dokud nepřijede záchranka, postižený nezačne normálně dýchat, nebo už nemůžeš.</li></ol>'
+  +'<h3>4. Dýchá, ale nereaguje</h3><ul>'
+  +'<li>Otoč ho do zotavovací (stabilizované) polohy na bok, hlavu zakloněnou, ať může vytékat zvratek.</li>'
+  +'<li>Volej 155 a průběžně kontroluj dýchání. Když přestane, začni resuscitovat.</li></ul>'
+  +'<h3>Motorkář s přilbou</h3><ul>'
+  +'<li>Když dýchá a je při vědomí, přilbu nesundávej.</li>'
+  +'<li>Když nedýchá nebo zvrací, přilbu sundej: jeden drží hlavu a krk v ose, druhý přilbu opatrně stahuje.</li></ul>'},
+ {id:'bleed',cat:'První pomoc',icon:'🩸',title:'Krvácení a další zranění',sub:'Zástava krvácení, šok, popáleniny, zlomeniny',html:()=>
+  CALLS(['155','záchranka'])
+  +'<h3>Silné krvácení</h3><ol>'
+  +'<li>Pokud můžeš, natáhni rukavice z lékárničky.</li>'
+  +'<li>Silně přitlač ránu přímo (dlaní přes gázu nebo látku).</li>'
+  +'<li>Přilož tlakový obvaz. Když prosakuje, přidej další vrstvu, původní nesundávej.</li>'
+  +'<li>Při masivním krvácení z končetiny, které tlak nezastaví, použij škrtidlo nad ránou a zapiš si čas.</li>'
+  +'<li>Volej 155.</li></ol>'
+  +'<h3>Šok</h3><ul>'
+  +'<li>Bledost, studený pot, rychlý slabý tep, neklid. Polož ho, uklidňuj a přikryj (izotermická fólie, stříbrnou stranou k tělu).</li>'
+  +'<li>Nedávej jíst ani pít.</li></ul>'
+  +'<h3>Popáleniny</h3><ul>'
+  +'<li>Chlaď vlažnou vodou 10–20 minut. Přiškvařené oblečení neodtrhávej.</li>'
+  +'<li>Zakryj sterilním obvazem, nemaž krémy ani tuky.</li></ul>'
+  +'<h3>Zlomeniny a páteř</h3><ul>'
+  +'<li>Zraněnou část znehybni v poloze, ve které je. Nenapravuj ji.</li>'
+  +'<li>Při podezření na poranění páteře (pád, náraz, bolest zad nebo krku, brnění) s člověkem nehýbej, pokud mu nehrozí jiné nebezpečí.</li></ul>'
+  +'<h3>Lékárnička</h3><p class="sub" style="margin:0">Pravidelně kontroluj expiraci a doplň, co jsi použil.</p>'},
+ {id:'jump',cat:'Na cestě',icon:'🔋',title:'Startování přes kabely',sub:'Když auto nenaskočí kvůli vybité baterii',html:()=>
   JUMP_SVG
   +'<h3>Připojení (v tomto pořadí)</h3><ol>'
   +'<li><b>Červený</b> kabel na <b>+</b> vybité baterie.</li>'
@@ -1196,7 +1263,7 @@ const GUIDES=[
 ];
 function viewGuides(v){
   const back='<div class="actions"><button class="btn" data-act="home-back">← Zpět</button></div>';
-  if(guideSel){const g=GUIDES.find(x=>x.id===guideSel);if(g)return back+'<h2>'+g.icon+' '+esc(g.title)+'</h2><div class="card guide">'+g.html+'</div>';guideSel=null;}
+  if(guideSel){const g=GUIDES.find(x=>x.id===guideSel);if(g)return back+'<h2>'+g.icon+' '+esc(g.title)+'</h2><div class="card guide">'+g.html()+'</div>';guideSel=null;}
   const cats=[];GUIDES.forEach(g=>{if(cats.indexOf(g.cat)<0)cats.push(g.cat);});
   return back+cats.map(c=>'<h2>'+esc(c)+'</h2><div class="list">'+GUIDES.filter(g=>g.cat===c).map(g=>'<button class="row" data-act="guide-open" data-id="'+g.id+'"><div class="r1"><b>'+g.icon+' '+esc(g.title)+'</b><span>›</span></div><div class="r2">'+esc(g.sub)+'</div></button>').join('')+'</div>').join('');
 }
